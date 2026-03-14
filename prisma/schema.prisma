@@ -1,0 +1,171 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  password      String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts   Account[]
+  sessions   Session[]
+  businesses Business[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Business {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  industry       String
+  description    String?
+  targetAudience String?
+  tone           String   @default("professional")
+  logo           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  socialAccounts   SocialAccount[]
+  posts            Post[]
+  contentTemplates ContentTemplate[]
+  campaigns        Campaign[]
+}
+
+model SocialAccount {
+  id             String    @id @default(cuid())
+  businessId     String
+  platform       String
+  platformUserId String
+  username       String?
+  accessToken    String
+  refreshToken   String?
+  expiresAt      DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  posts    Post[]
+
+  @@unique([businessId, platform])
+}
+
+model Post {
+  id              String    @id @default(cuid())
+  businessId      String
+  socialAccountId String?
+  platform        String
+  status          String    @default("draft")
+
+  caption     String
+  hashtags    String[]
+  imageUrl    String?
+  imagePrompt String?
+
+  scheduledFor DateTime?
+  publishedAt  DateTime?
+
+  likes       Int @default(0)
+  comments    Int @default(0)
+  shares      Int @default(0)
+  impressions Int @default(0)
+
+  platformPostId String?
+  errorMessage   String?
+  retryCount     Int     @default(0)
+
+  generatedTopic   String?
+  generatedContext String?
+  contentType      String?
+  hook             String?
+  variations       String[]
+  tokenUsage       Int?
+  estimatedCost    Float?
+
+  campaignId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  socialAccount SocialAccount? @relation(fields: [socialAccountId], references: [id])
+  campaign      Campaign?      @relation(fields: [campaignId], references: [id])
+}
+
+model Campaign {
+  id           String   @id @default(cuid())
+  businessId   String
+  name         String
+  platform     String
+  topic        String
+  durationDays Int
+  scheduleTime String
+  timezone     String   @default("UTC")
+  status       String   @default("active")
+  startDate    DateTime
+  postCount    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  posts    Post[]
+}
+
+model ContentTemplate {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  category   String
+  template   String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
