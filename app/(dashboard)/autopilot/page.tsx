@@ -84,7 +84,7 @@ export default function AutopilotPage() {
   // Wizard state
   const [step, setStep] = useState<Step>("setup");
   const [generatedPosts, setGeneratedPosts] = useState<GeneratedPost[]>([]);
-  const [createdCampaignId, setCreatedCampaignId] = useState<string | null>(null);
+  const [, setCreatedCampaignId] = useState<string | null>(null);
 
   // Campaigns list state
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);

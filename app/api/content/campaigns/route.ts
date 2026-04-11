@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
         targetAudience: business.targetAudience ?? undefined,
       });
 
-      const post = await prisma.post.create({
+      await prisma.post.create({
         data: {
           businessId: business.id,
           platform,

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { generateContentSchema, type GenerateContentValues, type GenerateContentInput } from "@/lib/validations/generate";
+import { generateContentSchema, type GenerateContentInput } from "@/lib/validations/generate";
 import { CONTENT_TYPES } from "@/lib/utils";
 import { PlatformIcon } from "@/components/shared/PlatformBadge";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ import { toast } from "sonner";
 const PLATFORMS = ["instagram", "facebook", "twitter", "linkedin"];
 
 interface GeneratedContent {
+  postId: string;
   caption: string;
   hook: string;
   hashtags: string[];
